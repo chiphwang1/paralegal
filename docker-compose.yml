@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ~/.oci:/root/.oci:ro
+    environment:
+      - COMPARTMENT_ID=${COMPARTMENT_ID}
+      - OCI_CONFIG_FILE=/root/.oci/config
+      - OCI_CONFIG_PROFILE=DEFAULT
+    working_dir: /app
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api
+    depends_on:
+      - backend
